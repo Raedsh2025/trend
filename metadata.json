@@ -1,0 +1,6 @@
+{
+  "name": "منصة الجملة للهواتف المحمولة",
+  "description": "منصة متكاملة لإدارة وبيع الهواتف المحمولة الجديدة بالجملة مع إدارة المخزون، المبيعات، المشتريات، والذمم المالية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
