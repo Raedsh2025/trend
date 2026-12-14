@@ -19,11 +19,11 @@ export function runSeed(): void {
         exchange_rate_usd_to_syp, low_stock_threshold_default, enable_low_stock_alerts
       ) VALUES (
         1,
-        'شركة القمة لتجارة الهواتف المحمولة بالجملة',
+        'شركة TREND للهواتف الذكية',
         '+963 944 112233',
         '963944112233',
-        'info@al-qimma-phones.com',
-        'دمشق - برج دمشق التجاري - صالة 402',
+        'info@trend-mobile.example',
+        'مقر الشركة - يرجى تحديث العنوان',
         'USD',
         15200,
         3,
