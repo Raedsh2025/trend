@@ -81,7 +81,7 @@ export class InventoryService {
       FROM products p
       JOIN brands b ON p.brand_id = b.id
       LEFT JOIN product_variants v ON p.id = v.product_id
-      WHERE 1=1
+      WHERE p.is_archived = 0
     `;
     const params: unknown[] = [];
 
@@ -117,6 +117,20 @@ export class InventoryService {
         images,
       };
     });
+  }
+
+  static setProductArchived(id: string, archived: boolean) {
+    const product = db.prepare('SELECT id FROM products WHERE id = ?').get(id);
+    if (!product) throw new Error('الهاتف غير موجود');
+
+    db.prepare(`
+      UPDATE products
+      SET is_archived = ?, is_published = CASE WHEN ? = 1 THEN 0 ELSE is_published END,
+          updated_at = datetime('now')
+      WHERE id = ?
+    `).run(archived ? 1 : 0, archived ? 1 : 0, id);
+
+    return { id, is_archived: archived ? 1 : 0 };
   }
 
   static getProductById(id: string) {
