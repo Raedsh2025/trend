@@ -334,5 +334,9 @@ export function runMigrations(): void {
   }
   db.exec('CREATE INDEX IF NOT EXISTS idx_products_archived ON products(is_archived)');
 
+  // Apply the company contact details supplied for TREND Phone to existing databases.
+  db.prepare(`UPDATE company_settings SET company_name = ?, phone = ?, whatsapp = ?, address = ? WHERE id = 1`)
+    .run('TREND Phone', '+963 986 727 493', '963986727493', 'سوريا - حمص');
+
   console.log('✅ [Migrations] Database schema & indexes created successfully.');
 }
