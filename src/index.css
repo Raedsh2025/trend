@@ -1,7 +1,32 @@
 @import "tailwindcss";
-:root { font-family: Inter, "Segoe UI", Tahoma, Arial, sans-serif; color: #0f172a; background: #f7f8fa; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; min-height: 100vh; direction: rtl; text-align: right; }
+
+:root {
+  font-family: Inter, "Segoe UI", Tahoma, Arial, sans-serif;
+  color: #17232b;
+  background: #f7f8fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --trend-orange: #f58212;
+  --trend-orange-dark: #df5b0b;
+  --trend-cyan: #0786a2;
+  --trend-cyan-dark: #075d75;
+  --trend-ink: #17232b;
+  --trend-muted: #64727c;
+  --trend-surface: #ffffff;
+  --trend-canvas: #f6f8f9;
+  --trend-border: #e4e9ec;
+  --trend-radius-sm: 0.75rem;
+  --trend-radius-md: 1.125rem;
+  --trend-radius-lg: 1.75rem;
+  --trend-shadow-card: 0 12px 34px rgba(23, 35, 43, .07);
+}
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body { margin: 0; min-width: 320px; min-height: 100vh; direction: rtl; text-align: right; background: var(--trend-canvas); }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
-::selection { background: #c7d2fe; color: #1e1b4b; }
+button:disabled { cursor: not-allowed; }
+::selection { background: #ffe0bd; color: #71300a; }
+:focus-visible { outline: 3px solid rgba(7, 134, 162, .42); outline-offset: 3px; }
+img { max-width: 100%; }
