@@ -29,7 +29,7 @@ export default function App() {
   const [tab, setTab] = useState<"products" | "brands">("products");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
-  const [form, setForm] = useState({ brandId: "", name: "", model: "", description: "", price: "0", storage: "256GB", color: "Black", sku: "TREND-001", stock: "1" });
+  const [form, setForm] = useState({ brandId: "", name: "", model: "", description: "", imageUrl: "", price: "0", storage: "256GB", color: "Black", sku: "TREND-001", stock: "1" });
   const [brandForm, setBrandForm] = useState({ name: "", nameAr: "" });
   const [notice, setNotice] = useState("");
 
@@ -92,14 +92,14 @@ export default function App() {
 
   function newProduct() {
     setEditing(null);
-    setForm({ brandId: adminBrands[0]?.id || "", name: "", model: "", description: "", price: "0", storage: "256GB", color: "Black", sku: "TREND-" + Date.now().toString().slice(-6), stock: "1" });
+    setForm({ brandId: adminBrands[0]?.id || "", name: "", model: "", description: "", imageUrl: "", price: "0", storage: "256GB", color: "Black", sku: "TREND-" + Date.now().toString().slice(-6), stock: "1" });
     setFormOpen(true);
   }
 
   function editProduct(p: Product) {
     const v = p.variants?.[0];
     setEditing(p);
-    setForm({ brandId: p.brand_id, name: p.name, model: p.model, description: p.description || "", price: String(v?.sale_price || p.min_price || 0), storage: v?.storage_capacity || "256GB", color: v?.color || "Black", sku: v?.sku || "TREND-" + Date.now(), stock: String(v?.current_stock || 0) });
+    setForm({ brandId: p.brand_id, name: p.name, model: p.model, description: p.description || "", imageUrl: p.images?.[0]?.url || "", price: String(v?.sale_price || p.min_price || 0), storage: v?.storage_capacity || "256GB", color: v?.color || "Black", sku: v?.sku || "TREND-" + Date.now(), stock: String(v?.current_stock || 0) });
     setFormOpen(true);
   }
 
@@ -107,10 +107,10 @@ export default function App() {
     event.preventDefault(); setBusy(true);
     try {
       if (editing) {
-        await apiFetch("/api/admin/products/" + editing.id, { method: "PATCH", body: JSON.stringify({ name: form.name, model: form.model, description: form.description, isPublished: true }) });
+        await apiFetch("/api/admin/products/" + editing.id, { method: "PATCH", body: JSON.stringify({ name: form.name, model: form.model, description: form.description, imageUrl: form.imageUrl, isPublished: true }) });
       } else {
         await apiFetch("/api/admin/products", { method: "POST", body: JSON.stringify({
-          brandId: form.brandId, name: form.name, model: form.model, description: form.description, isPublished: true, specifications: {},
+          brandId: form.brandId, name: form.name, model: form.model, description: form.description, imageUrl: form.imageUrl || undefined, isPublished: true, specifications: {},
           variants: [{ storageCapacity: form.storage, color: form.color, sku: form.sku, salePrice: Number(form.price), initialStock: Number(form.stock) }]
         }) });
       }
@@ -168,7 +168,7 @@ export default function App() {
     <footer className="mt-12 bg-slate-950 text-slate-300"><div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3"><div><b className="text-2xl text-white">TREND</b><p className="mt-4 max-w-xs text-sm leading-7 text-slate-400">معرض إلكتروني للتعرّف على أحدث الهواتف الذكية ومواصفاتها.</p></div><div><b className="text-white">روابط سريعة</b><div className="mt-4 flex flex-col gap-3 text-sm text-slate-400"><button onClick={() => setPage("home")} className="text-right">الرئيسية</button><button onClick={() => setPage("products")} className="text-right">معرض الهواتف</button><button onClick={() => setPage("about")} className="text-right">عن الشركة</button></div></div><div><b className="text-white">تواصل معنا</b><p className="mt-4 text-sm text-slate-400">{settings.phone || "رقم الهاتف"} · {settings.email || "البريد الإلكتروني"}</p><button onClick={() => whatsapp()} className="mt-3 rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white">WhatsApp</button></div></div><div className="border-t border-white/10 py-4 text-center text-xs text-slate-500">© {new Date().getFullYear()} TREND. جميع الحقوق محفوظة.</div></footer>
 
     {selected && <ProductModal product={selected} onClose={() => setSelected(null)} onWhatsApp={() => whatsapp(selected)}/>}
-    {formOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4"><form onSubmit={saveProduct} className="my-8 w-full max-w-xl space-y-4 rounded-3xl bg-white p-6 shadow-2xl"><div className="flex items-center justify-between"><h2 className="text-xl font-black">{editing ? "تعديل الهاتف" : "إضافة هاتف جديد"}</h2><button type="button" onClick={() => setFormOpen(false)} className="rounded-full bg-slate-100 p-2"><X size={18}/></button></div><div className="grid gap-3 sm:grid-cols-2"><Field label="اسم الهاتف"><input required value={form.name} onChange={(e) => setForm({...form,name:e.target.value})}/></Field><Field label="الموديل"><input required value={form.model} onChange={(e) => setForm({...form,model:e.target.value})}/></Field><Field label="العلامة التجارية"><select disabled={Boolean(editing)} value={form.brandId} onChange={(e) => setForm({...form,brandId:e.target.value})}>{adminBrands.map((b) => <option key={b.id} value={b.id}>{b.name_ar}</option>)}</select></Field><Field label="الوصف"><input value={form.description} onChange={(e) => setForm({...form,description:e.target.value})}/></Field>{!editing && <><Field label="السعر بالدولار"><input required type="number" min="1" value={form.price} onChange={(e) => setForm({...form,price:e.target.value})}/></Field><Field label="سعة التخزين"><input required value={form.storage} onChange={(e) => setForm({...form,storage:e.target.value})}/></Field><Field label="اللون"><input required value={form.color} onChange={(e) => setForm({...form,color:e.target.value})}/></Field><Field label="الكمية"><input required type="number" min="0" value={form.stock} onChange={(e) => setForm({...form,stock:e.target.value})}/></Field></>}</div><button disabled={busy} className="w-full rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "جارٍ الحفظ..." : "حفظ الهاتف"}</button></form></div>}
+    {formOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4"><form onSubmit={saveProduct} className="my-8 w-full max-w-xl space-y-4 rounded-3xl bg-white p-6 shadow-2xl"><div className="flex items-center justify-between"><h2 className="text-xl font-black">{editing ? "تعديل الهاتف" : "إضافة هاتف جديد"}</h2><button type="button" onClick={() => setFormOpen(false)} className="rounded-full bg-slate-100 p-2"><X size={18}/></button></div><div className="grid gap-3 sm:grid-cols-2"><Field label="اسم الهاتف"><input required value={form.name} onChange={(e) => setForm({...form,name:e.target.value})}/></Field><Field label="الموديل"><input required value={form.model} onChange={(e) => setForm({...form,model:e.target.value})}/></Field><Field label="العلامة التجارية"><select disabled={Boolean(editing)} value={form.brandId} onChange={(e) => setForm({...form,brandId:e.target.value})}>{adminBrands.map((b) => <option key={b.id} value={b.id}>{b.name_ar}</option>)}</select></Field><Field label="الوصف"><input value={form.description} onChange={(e) => setForm({...form,description:e.target.value})}/></Field><Field label="رابط صورة الهاتف"><input type="url" placeholder="https://example.com/phone.jpg" value={form.imageUrl} onChange={(e) => setForm({...form,imageUrl:e.target.value})}/></Field>{!editing && <><Field label="السعر بالدولار"><input required type="number" min="1" value={form.price} onChange={(e) => setForm({...form,price:e.target.value})}/></Field><Field label="سعة التخزين"><input required value={form.storage} onChange={(e) => setForm({...form,storage:e.target.value})}/></Field><Field label="اللون"><input required value={form.color} onChange={(e) => setForm({...form,color:e.target.value})}/></Field><Field label="الكمية"><input required type="number" min="0" value={form.stock} onChange={(e) => setForm({...form,stock:e.target.value})}/></Field></>}</div><button disabled={busy} className="w-full rounded-xl bg-indigo-600 py-3.5 text-sm font-bold text-white disabled:opacity-60">{busy ? "جارٍ الحفظ..." : "حفظ الهاتف"}</button></form></div>}
   </div>;
 }
 
