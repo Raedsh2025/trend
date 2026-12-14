@@ -65,6 +65,7 @@ export function runMigrations(): void {
       description TEXT,
       specifications TEXT, -- JSON string for processor, display, cameras, battery
       is_published INTEGER NOT NULL DEFAULT 1,
+      is_archived INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE RESTRICT
@@ -325,6 +326,13 @@ export function runMigrations(): void {
     CREATE INDEX IF NOT EXISTS idx_payment_allocations_purchase ON payment_allocations(purchase_invoice_id);
     CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(expense_date);
   `);
+
+  // Additive, idempotent migration for databases created before phone archiving.
+  const productColumns = db.prepare('PRAGMA table_info(products)').all() as Array<{ name: string }>;
+  if (!productColumns.some((column) => column.name === 'is_archived')) {
+    db.exec('ALTER TABLE products ADD COLUMN is_archived INTEGER NOT NULL DEFAULT 0');
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_products_archived ON products(is_archived)');
 
   console.log('✅ [Migrations] Database schema & indexes created successfully.');
 }
