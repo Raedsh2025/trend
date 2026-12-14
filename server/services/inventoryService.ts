@@ -71,7 +71,7 @@ export class InventoryService {
   }
 
   // Product Operations
-  static getProducts(filters?: { brandId?: string; search?: string; isPublished?: boolean }) {
+  static getProducts(filters?: { brandId?: string; search?: string; isPublished?: boolean; includeArchived?: boolean }) {
     let sql = `
       SELECT p.*, b.name as brand_name, b.name_ar as brand_name_ar,
              COUNT(v.id) as variants_count,
@@ -81,9 +81,11 @@ export class InventoryService {
       FROM products p
       JOIN brands b ON p.brand_id = b.id
       LEFT JOIN product_variants v ON p.id = v.product_id
-      WHERE p.is_archived = 0
+      WHERE 1=1
     `;
     const params: unknown[] = [];
+
+    if (!filters?.includeArchived) sql += ' AND p.is_archived = 0';
 
     if (filters?.brandId) {
       sql += ' AND p.brand_id = ?';
