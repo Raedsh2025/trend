@@ -33,6 +33,7 @@ export interface Product {
   total_stock: number;
   is_available: boolean;
   is_published?: number;
+  is_archived?: number;
   variants: ProductVariant[];
   images: Array<{ id: string; url: string; is_primary: number; alt_text?: string }>;
 }
