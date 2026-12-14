@@ -41,7 +41,7 @@ publicRouter.get('/products', (req: Request, res: Response) => {
     FROM products p
     JOIN brands b ON p.brand_id = b.id
     JOIN product_variants v ON p.id = v.product_id
-    WHERE p.is_published = 1 AND v.is_available = 1
+    WHERE p.is_published = 1 AND p.is_archived = 0 AND v.is_available = 1
   `;
   const params: unknown[] = [];
 
@@ -119,7 +119,7 @@ publicRouter.get('/products/:id', (req: Request, res: Response) => {
            b.id as brand_id, b.name as brand_name, b.name_ar as brand_name_ar
     FROM products p
     JOIN brands b ON p.brand_id = b.id
-    WHERE p.id = ? AND p.is_published = 1
+    WHERE p.id = ? AND p.is_published = 1 AND p.is_archived = 0
   `).get(req.params.id) as { id: string; specifications: string | null } | undefined;
 
   if (!product) {
