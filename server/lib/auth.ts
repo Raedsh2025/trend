@@ -2,7 +2,10 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 
 // Secret key from environment or secure deterministic runtime secret
-const JWT_SECRET = process.env.JWT_SECRET || 'wholesale-phones-secure-jwt-secret-key-2026';
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'trend-local-development-secret-only');
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET must be configured before starting in production.');
+}
 const TOKEN_EXPIRY = '12h'; // 12-hour session expiration for security
 
 export interface TokenPayload {

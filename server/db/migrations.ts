@@ -65,6 +65,7 @@ export function runMigrations(): void {
       description TEXT,
       specifications TEXT, -- JSON string for processor, display, cameras, battery
       is_published INTEGER NOT NULL DEFAULT 1,
+      is_archived INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE RESTRICT
@@ -114,117 +115,12 @@ export function runMigrations(): void {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
     );
 
-    -- 9. Customers Table
-    CREATE TABLE IF NOT EXISTS customers (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      email TEXT,
-      address TEXT,
-      notes TEXT,
-      credit_limit REAL NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
 
-    -- 10. Suppliers Table
-    CREATE TABLE IF NOT EXISTS suppliers (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      email TEXT,
-      address TEXT,
-      notes TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
 
-    -- 11. Cash Accounts Table
-    CREATE TABLE IF NOT EXISTS cash_accounts (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      currency TEXT NOT NULL DEFAULT 'USD',
-      balance REAL NOT NULL DEFAULT 0,
-      initial_balance REAL NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
 
-    -- 12. Purchase Invoices Table
-    CREATE TABLE IF NOT EXISTS purchase_invoices (
-      id TEXT PRIMARY KEY,
-      invoice_number TEXT UNIQUE NOT NULL,
-      supplier_id TEXT NOT NULL,
-      invoice_date TEXT NOT NULL,
-      due_date TEXT,
-      status TEXT CHECK(status IN ('DRAFT', 'POSTED', 'CANCELLED')) NOT NULL DEFAULT 'DRAFT',
-      currency TEXT NOT NULL DEFAULT 'USD',
-      exchange_rate REAL NOT NULL DEFAULT 1.0,
-      subtotal REAL NOT NULL DEFAULT 0,
-      discount REAL NOT NULL DEFAULT 0,
-      extra_costs REAL NOT NULL DEFAULT 0,
-      total REAL NOT NULL DEFAULT 0,
-      paid_amount REAL NOT NULL DEFAULT 0,
-      remaining_amount REAL NOT NULL DEFAULT 0,
-      notes TEXT,
-      created_by_id TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      posted_at TEXT,
-      FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT,
-      FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE SET NULL
-    );
 
-    -- 13. Purchase Items Table
-    CREATE TABLE IF NOT EXISTS purchase_items (
-      id TEXT PRIMARY KEY,
-      purchase_invoice_id TEXT NOT NULL,
-      variant_id TEXT NOT NULL,
-      quantity INTEGER NOT NULL CHECK (quantity > 0),
-      unit_cost REAL NOT NULL CHECK (unit_cost >= 0),
-      discount REAL NOT NULL DEFAULT 0,
-      total_cost REAL NOT NULL,
-      FOREIGN KEY (purchase_invoice_id) REFERENCES purchase_invoices(id) ON DELETE CASCADE,
-      FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT
-    );
 
-    -- 14. Sales Invoices Table
-    CREATE TABLE IF NOT EXISTS sales_invoices (
-      id TEXT PRIMARY KEY,
-      invoice_number TEXT UNIQUE NOT NULL,
-      customer_id TEXT NOT NULL,
-      invoice_date TEXT NOT NULL,
-      due_date TEXT,
-      status TEXT CHECK(status IN ('DRAFT', 'POSTED', 'CANCELLED')) NOT NULL DEFAULT 'DRAFT',
-      currency TEXT NOT NULL DEFAULT 'USD',
-      exchange_rate REAL NOT NULL DEFAULT 1.0,
-      subtotal REAL NOT NULL DEFAULT 0,
-      discount REAL NOT NULL DEFAULT 0,
-      total REAL NOT NULL DEFAULT 0,
-      cost_of_goods_sold REAL NOT NULL DEFAULT 0,
-      profit REAL NOT NULL DEFAULT 0,
-      paid_amount REAL NOT NULL DEFAULT 0,
-      remaining_amount REAL NOT NULL DEFAULT 0,
-      notes TEXT,
-      created_by_id TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      posted_at TEXT,
-      FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT,
-      FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE SET NULL
-    );
 
-    -- 15. Sales Items Table
-    CREATE TABLE IF NOT EXISTS sales_items (
-      id TEXT PRIMARY KEY,
-      sales_invoice_id TEXT NOT NULL,
-      variant_id TEXT NOT NULL,
-      quantity INTEGER NOT NULL CHECK (quantity > 0),
-      unit_price REAL NOT NULL CHECK (unit_price >= 0),
-      unit_cost_at_sale REAL NOT NULL DEFAULT 0,
-      discount REAL NOT NULL DEFAULT 0,
-      total REAL NOT NULL,
-      FOREIGN KEY (sales_invoice_id) REFERENCES sales_invoices(id) ON DELETE CASCADE,
-      FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT
-    );
 
     -- 16. Quotations and Inquiries Table (from Public Website)
     CREATE TABLE IF NOT EXISTS quotations_inquiries (
@@ -239,73 +135,9 @@ export function runMigrations(): void {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
-    -- 17. Payments Table
-    CREATE TABLE IF NOT EXISTS payments (
-      id TEXT PRIMARY KEY,
-      payment_number TEXT UNIQUE NOT NULL,
-      type TEXT CHECK(type IN ('CUSTOMER_RECEIPT', 'SUPPLIER_PAYMENT', 'REFUND')) NOT NULL,
-      party_type TEXT CHECK(party_type IN ('CUSTOMER', 'SUPPLIER')) NOT NULL,
-      customer_id TEXT,
-      supplier_id TEXT,
-      amount REAL NOT NULL CHECK (amount > 0),
-      currency TEXT NOT NULL DEFAULT 'USD',
-      exchange_rate REAL NOT NULL DEFAULT 1.0,
-      amount_in_base_currency REAL NOT NULL,
-      payment_method TEXT CHECK(payment_method IN ('CASH', 'BANK_TRANSFER', 'CHECK')) NOT NULL DEFAULT 'CASH',
-      cash_account_id TEXT,
-      reference TEXT,
-      notes TEXT,
-      status TEXT CHECK(status IN ('CONFIRMED', 'VOIDED')) NOT NULL DEFAULT 'CONFIRMED',
-      created_by_id TEXT,
-      payment_date TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT,
-      FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT,
-      FOREIGN KEY (cash_account_id) REFERENCES cash_accounts(id) ON DELETE RESTRICT,
-      FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE SET NULL
-    );
 
-    -- 18. Payment Allocations Table
-    CREATE TABLE IF NOT EXISTS payment_allocations (
-      id TEXT PRIMARY KEY,
-      payment_id TEXT NOT NULL,
-      invoice_type TEXT CHECK(invoice_type IN ('SALES', 'PURCHASE')) NOT NULL,
-      sales_invoice_id TEXT,
-      purchase_invoice_id TEXT,
-      allocated_amount REAL NOT NULL CHECK (allocated_amount > 0),
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      FOREIGN KEY (payment_id) REFERENCES payments(id) ON DELETE CASCADE,
-      FOREIGN KEY (sales_invoice_id) REFERENCES sales_invoices(id) ON DELETE RESTRICT,
-      FOREIGN KEY (purchase_invoice_id) REFERENCES purchase_invoices(id) ON DELETE RESTRICT
-    );
 
-    -- 19. Expense Categories Table
-    CREATE TABLE IF NOT EXISTS expense_categories (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      name_ar TEXT NOT NULL,
-      is_active INTEGER NOT NULL DEFAULT 1
-    );
 
-    -- 20. Expenses Table
-    CREATE TABLE IF NOT EXISTS expenses (
-      id TEXT PRIMARY KEY,
-      category_id TEXT NOT NULL,
-      amount REAL NOT NULL CHECK (amount > 0),
-      currency TEXT NOT NULL DEFAULT 'USD',
-      exchange_rate REAL NOT NULL DEFAULT 1.0,
-      amount_in_base_currency REAL NOT NULL,
-      payment_method TEXT NOT NULL DEFAULT 'CASH',
-      cash_account_id TEXT,
-      description TEXT NOT NULL,
-      receipt_url TEXT,
-      created_by_id TEXT,
-      expense_date TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      FOREIGN KEY (category_id) REFERENCES expense_categories(id) ON DELETE RESTRICT,
-      FOREIGN KEY (cash_account_id) REFERENCES cash_accounts(id) ON DELETE SET NULL,
-      FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE SET NULL
-    );
 
     -- Indexes for High Performance Queries
     CREATE INDEX IF NOT EXISTS idx_products_brand ON products(brand_id);
@@ -313,18 +145,35 @@ export function runMigrations(): void {
     CREATE INDEX IF NOT EXISTS idx_variants_sku ON product_variants(sku);
     CREATE INDEX IF NOT EXISTS idx_stock_movements_variant ON stock_movements(variant_id);
     CREATE INDEX IF NOT EXISTS idx_stock_movements_ref ON stock_movements(reference_type, reference_id);
-    CREATE INDEX IF NOT EXISTS idx_purchase_invoices_supplier ON purchase_invoices(supplier_id);
-    CREATE INDEX IF NOT EXISTS idx_purchase_invoices_status ON purchase_invoices(status);
-    CREATE INDEX IF NOT EXISTS idx_purchase_items_invoice ON purchase_items(purchase_invoice_id);
-    CREATE INDEX IF NOT EXISTS idx_sales_invoices_customer ON sales_invoices(customer_id);
-    CREATE INDEX IF NOT EXISTS idx_sales_invoices_status ON sales_invoices(status);
-    CREATE INDEX IF NOT EXISTS idx_sales_items_invoice ON sales_items(sales_invoice_id);
-    CREATE INDEX IF NOT EXISTS idx_payments_party ON payments(party_type, customer_id, supplier_id);
-    CREATE INDEX IF NOT EXISTS idx_payment_allocations_payment ON payment_allocations(payment_id);
-    CREATE INDEX IF NOT EXISTS idx_payment_allocations_sales ON payment_allocations(sales_invoice_id);
-    CREATE INDEX IF NOT EXISTS idx_payment_allocations_purchase ON payment_allocations(purchase_invoice_id);
-    CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(expense_date);
   `);
+
+
+  // Remove legacy wholesale ERP tables no longer used by the TREND Phone showcase.
+  // Child tables are dropped before their referenced parents.
+  db.exec(`
+    DROP TABLE IF EXISTS payment_allocations;
+    DROP TABLE IF EXISTS payments;
+    DROP TABLE IF EXISTS purchase_items;
+    DROP TABLE IF EXISTS sales_items;
+    DROP TABLE IF EXISTS expenses;
+    DROP TABLE IF EXISTS purchase_invoices;
+    DROP TABLE IF EXISTS sales_invoices;
+    DROP TABLE IF EXISTS expense_categories;
+    DROP TABLE IF EXISTS cash_accounts;
+    DROP TABLE IF EXISTS suppliers;
+    DROP TABLE IF EXISTS customers;
+  `);
+
+  // Additive, idempotent migration for databases created before phone archiving.
+  const productColumns = db.prepare('PRAGMA table_info(products)').all() as Array<{ name: string }>;
+  if (!productColumns.some((column) => column.name === 'is_archived')) {
+    db.exec('ALTER TABLE products ADD COLUMN is_archived INTEGER NOT NULL DEFAULT 0');
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_products_archived ON products(is_archived)');
+
+  // Apply the company contact details supplied for TREND Phone to existing databases.
+  db.prepare(`UPDATE company_settings SET company_name = ?, phone = ?, whatsapp = ?, address = ? WHERE id = 1`)
+    .run('TREND Phone', '+963 986 727 493', '963986727493', 'سوريا - حمص');
 
   console.log('✅ [Migrations] Database schema & indexes created successfully.');
 }

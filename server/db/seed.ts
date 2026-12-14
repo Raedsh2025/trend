@@ -19,11 +19,11 @@ export function runSeed(): void {
         exchange_rate_usd_to_syp, low_stock_threshold_default, enable_low_stock_alerts
       ) VALUES (
         1,
-        'شركة القمة لتجارة الهواتف المحمولة بالجملة',
-        '+963 944 112233',
-        '963944112233',
-        'info@al-qimma-phones.com',
-        'دمشق - برج دمشق التجاري - صالة 402',
+        'شركة TREND للهواتف الذكية',
+        '+963 986 727 493',
+        '963986727493',
+        'info@trend-mobile.example',
+        'سوريا - حمص',
         'USD',
         15200,
         3,
@@ -169,42 +169,6 @@ export function runSeed(): void {
     );
     insertVariant.run('var_mi14u_512_blk', 'prd_mi14u', '512GB', 'جلد أسود (Black Nano-tech)', 'MI14U-512-BLK', 1130.00, 1050.00, 5, 2);
 
-    // 5. Initial Customers (Wholesale dealers)
-    const insertCustomer = db.prepare(`
-      INSERT INTO customers (id, name, phone, email, address, notes, credit_limit)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-    insertCustomer.run('cust_01', 'محل النور للاتصالات', '+963 933 112244', 'alnoor.phones@gmail.com', 'حلب - حي الفرقان - شارع المحطة', 'عميل جملة موثوق - سداد أسبوعي', 10000.00);
-    insertCustomer.run('cust_02', 'مركز المستقبل للهواتف', '+963 944 887766', 'future.tech.damascus@gmail.com', 'دمشق - البحصة - مجمع الأندلس', 'موزع معتمد لمنطقة دمشق وريفها', 15000.00);
-    insertCustomer.run('cust_03', 'معرض الأوائل للاتصالات', '+963 955 443322', 'alawaael.lattakia@gmail.com', 'اللاذقية - شارع 8 آذار', 'سداد نقدي عند الاستلام مع خصم 0.5%', 5000.00);
-
-    // 6. Initial Suppliers
-    const insertSupplier = db.prepare(`
-      INSERT INTO suppliers (id, name, phone, email, address, notes)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    insertSupplier.run('supp_01', 'شركة الأفق للاستيراد والتوزيع', '+971 4 2233445', 'info@alofooq-dist.ae', 'دبي - المنطقة الحرة جبل علي', 'مورد رئيسي لهواتف Apple و Samsung النسخ الدولية للشرق الأوسط');
-    insertSupplier.run('supp_02', 'مجموعة الشرق للهواتف الذكية', '+971 4 3344556', 'sales@alsharq-mobiles.com', 'دبي - ديرة - سوق الجملة للاتصالات', 'مورد أجهزة Xiaomi ونسخ الهواتف العالمية مع شهادات ضمان المصنع');
-
-    // 7. Cash Accounts
-    const insertCash = db.prepare(`
-      INSERT INTO cash_accounts (id, name, currency, balance, initial_balance)
-      VALUES (?, ?, ?, ?, ?)
-    `);
-    insertCash.run('acc_usd_main', 'صندوق الشركة الرئيسي ($ USD)', 'USD', 25000.00, 25000.00);
-    insertCash.run('acc_syp_main', 'صندوق الليرة السورية (SYP)', 'SYP', 15000000.00, 15000000.00);
-
-    // 8. Expense Categories
-    const insertExpCat = db.prepare(`
-      INSERT INTO expense_categories (id, name, name_ar, is_active)
-      VALUES (?, ?, ?, 1)
-    `);
-    insertExpCat.run('expcat_salaries', 'Salaries & Wages', 'رواتب وأجور الموظفين');
-    insertExpCat.run('expcat_rent', 'Warehouse & Office Rent', 'إيجار المستودع والمكاتب');
-    insertExpCat.run('expcat_shipping', 'Shipping & Customs Clearance', 'مصاريف الشحن والتخليص الجمركي');
-    insertExpCat.run('expcat_utilities', 'Utilities & Internet', 'الكهرباء، الطاقة والإنترنت');
-    insertExpCat.run('expcat_general', 'General & Maintenance', 'مصروفات مكتبية وصيانة عامة');
-
     // 9. Initial Stock In Movement for the variants
     const insertStockMov = db.prepare(`
       INSERT INTO stock_movements (
@@ -222,5 +186,5 @@ export function runSeed(): void {
   });
 
   insertSeed();
-  console.log('✅ [Seed] Database seeded with initial administrative, product, and financial accounts.');
+  console.log('✅ [Seed] Database seeded with TREND Phone admin, company, brands, products, and stock history.');
 }

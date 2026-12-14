@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'wholesale_auth_token';
+const TOKEN_KEY = 'trend_admin_token';
 
 export function getStoredToken(): string | null {
   try {

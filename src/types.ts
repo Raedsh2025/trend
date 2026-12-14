@@ -2,8 +2,9 @@ export interface Brand {
   id: string;
   name: string;
   name_ar: string;
-  logo_url?: string;
+  logo_url?: string | null;
   is_active: number;
+  product_count?: number;
 }
 
 export interface ProductVariant {
@@ -13,9 +14,7 @@ export interface ProductVariant {
   color: string;
   sku: string;
   sale_price: number;
-  cost_price?: number;
   current_stock: number;
-  alert_threshold?: number;
   in_stock?: number;
   is_available: number;
 }
@@ -33,13 +32,10 @@ export interface Product {
   max_price: number;
   total_stock: number;
   is_available: boolean;
+  is_published?: number;
+  is_archived?: number;
   variants: ProductVariant[];
-  images: Array<{
-    id: string;
-    url: string;
-    is_primary: number;
-    alt_text?: string;
-  }>;
+  images: Array<{ id: string; url: string; is_primary: number; alt_text?: string }>;
 }
 
 export interface CompanySettings {
@@ -58,42 +54,4 @@ export interface User {
   email: string;
   fullName: string;
   role: "ADMIN" | "MANAGER" | "STAFF";
-}
-
-export interface DashboardKPIs {
-  sales: {
-    totalRevenue: number;
-    totalCOGS: number;
-    grossProfit: number;
-    invoicesCount: number;
-    totalCollected: number;
-    outstandingReceivables: number;
-  };
-  purchases: {
-    totalPurchases: number;
-    totalPaid: number;
-    outstandingPayables: number;
-    invoicesCount: number;
-  };
-  expenses: {
-    totalOperatingExpenses: number;
-    expensesCount: number;
-  };
-  profits: {
-    grossProfit: number;
-    netOperatingProfit: number;
-    profitMarginPercent: number;
-  };
-  inventory: {
-    totalPhonesInStock: number;
-    totalInventoryCostValuation: number;
-    expectedRetailRevenue: number;
-    lowStockAlertsCount: number;
-  };
-  cashBalances: Array<{
-    id: string;
-    name: string;
-    currency: string;
-    balance: number;
-  }>;
 }

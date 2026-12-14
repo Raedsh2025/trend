@@ -7,11 +7,10 @@ healthRouter.get('/health', (req: Request, res: Response) => {
     status: 'ok',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
-    service: 'Mobile Wholesale Management Platform API',
+    service: 'TREND Phone Showcase API',
     version: '1.0.0',
     config: {
-      baseCurrency: 'USD',
-      supportedCurrencies: ['USD', 'SYP'],
+      app: 'phone-showcase',
       environment: process.env.NODE_ENV || 'development',
     },
   });

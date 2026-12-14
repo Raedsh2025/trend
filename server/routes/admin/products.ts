@@ -30,6 +30,17 @@ productsAdminRouter.post('/brands', (req: Request, res: Response) => {
   res.status(201).json({ success: true, data: brand });
 });
 
+productsAdminRouter.delete('/brands/:id', (req: Request, res: Response) => {
+  try {
+    const result = InventoryService.deleteBrand(req.params.id);
+    return res.json({ success: true, data: result, message: 'تم حذف العلامة التجارية بنجاح' });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'تعذر حذف العلامة التجارية';
+    const status = message === 'العلامة التجارية غير موجودة' ? 404 : 409;
+    return res.status(status).json({ success: false, error: message });
+  }
+});
+
 // 2. Products List & Creation
 productsAdminRouter.get('/products', (req: Request, res: Response) => {
   const { brandId, search, isPublished } = req.query;
@@ -38,6 +49,7 @@ productsAdminRouter.get('/products', (req: Request, res: Response) => {
     brandId: brandId as string | undefined,
     search: search as string | undefined,
     isPublished: isPublished !== undefined ? isPublished === 'true' : undefined,
+    includeArchived: true,
   });
 
   res.json({ success: true, data: products });
@@ -59,6 +71,7 @@ productsAdminRouter.post('/products', (req: Request, res: Response) => {
     model: z.string().min(1, 'رقم الموديل مطلوب'),
     description: z.string().optional(),
     specifications: z.record(z.string(), z.string()).optional(),
+    imageUrl: z.string().url('رابط الصورة غير صالح').optional(),
     isPublished: z.boolean().optional(),
     variants: z.array(z.object({
       storageCapacity: z.string().min(1, 'سعة التخزين مطلوبة'),
@@ -90,6 +103,7 @@ productsAdminRouter.patch('/products/:id', (req: Request, res: Response) => {
     model: z.string().optional(),
     description: z.string().optional(),
     specifications: z.record(z.string(), z.string()).optional(),
+    imageUrl: z.string().url('رابط الصورة غير صالح').optional().or(z.literal('')),
     isPublished: z.boolean().optional(),
   });
 
@@ -100,6 +114,26 @@ productsAdminRouter.patch('/products/:id', (req: Request, res: Response) => {
 
   const updated = InventoryService.updateProduct(req.params.id, parsed.data);
   res.json({ success: true, data: updated });
+});
+
+// Archive and restore a phone without deleting its history or related records.
+productsAdminRouter.patch('/products/:id/archive', (req: Request, res: Response) => {
+  const parsed = z.object({ archived: z.boolean() }).safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, error: 'قيمة الأرشفة غير صحيحة' });
+  }
+
+  try {
+    const result = InventoryService.setProductArchived(req.params.id, parsed.data.archived);
+    return res.json({
+      success: true,
+      data: result,
+      message: parsed.data.archived ? 'تمت أرشفة الهاتف بنجاح' : 'تمت استعادة الهاتف بنجاح',
+    });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'تعذر تحديث حالة الهاتف';
+    return res.status(message === 'الهاتف غير موجود' ? 404 : 400).json({ success: false, error: message });
+  }
 });
 
 // 3. Stock Movements History
