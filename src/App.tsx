@@ -187,7 +187,7 @@ export default function App() {
 
   function signOut() { removeStoredToken(); setUser(null); setPage("home"); setNotice("تم تسجيل الخروج."); }
 
-  return <div dir="rtl" className="min-h-screen bg-[#f7f8fa] text-slate-900">
+  return <div dir="rtl" className="trend-site min-h-screen bg-[#f6f8f9] text-slate-900">
     <div className="bg-slate-950 text-slate-200"><div className="mx-auto flex max-w-7xl justify-between px-4 py-2 text-xs sm:px-6"><span>TREND Phone · سوريا - حمص</span><span className="hidden sm:block">{settings.phone || "تواصل معنا"}</span></div></div>
     <header className="trend-header sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl"><div className="mx-auto flex h-[82px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
       <button onClick={() => setPage("home")} className="flex items-center gap-3 text-right"><img src="/trend-phone-logo.svg" alt="TREND Phone" className="h-14 w-14 object-contain sm:h-16 sm:w-16"/><span><b className="block text-xl font-black tracking-tight">TREND <span className="text-cyan-600">Phone</span></b><small className="text-[10px] font-semibold tracking-[.18em] text-slate-500">SMARTPHONE SHOWCASE</small></span></button>
