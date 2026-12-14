@@ -4,6 +4,7 @@ export interface Brand {
   name_ar: string;
   logo_url?: string | null;
   is_active: number;
+  product_count?: number;
 }
 
 export interface ProductVariant {
