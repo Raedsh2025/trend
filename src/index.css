@@ -72,3 +72,60 @@ input, select, textarea { accent-color: var(--trend-orange); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Glass navigation */
+.trend-header {
+  background: rgba(255,255,255,.68) !important;
+  border-bottom: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 8px 32px rgba(17,30,39,.075), inset 0 1px rgba(255,255,255,.8);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+}
+.trend-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245,130,18,.32), rgba(7,134,162,.25), transparent);
+  pointer-events: none;
+}
+.trend-nav-link { transition: background .22s ease, color .22s ease, box-shadow .22s ease, transform .22s ease; }
+.trend-nav-link:hover { transform: translateY(-1px); }
+.trend-nav-active {
+  color: #fff;
+  background: linear-gradient(115deg, #f58212, #e96d0b);
+  box-shadow: 0 5px 16px rgba(245,130,18,.25), inset 0 1px rgba(255,255,255,.22);
+}
+.trend-contact-button {
+  background: linear-gradient(115deg, #0786a2, #075d75);
+  box-shadow: 0 7px 18px rgba(7,134,162,.2), inset 0 1px rgba(255,255,255,.2);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.trend-contact-button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(7,134,162,.28); }
+.trend-mobile-menu { background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+
+/* Brand/category selector as tactile chips */
+.trend-category-wrap { scrollbar-width: thin; scrollbar-color: rgba(7,134,162,.3) transparent; }
+.trend-category-button {
+  color: #5d6b74;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.trend-category-button:hover {
+  color: var(--trend-cyan-dark);
+  background: rgba(255,255,255,.85);
+  border-color: rgba(7,134,162,.14);
+}
+.trend-category-button.is-active {
+  color: #fff;
+  background: linear-gradient(115deg, #f58212, #e96d0b);
+  border-color: rgba(255,255,255,.35);
+  box-shadow: 0 5px 15px rgba(245,130,18,.22), inset 0 1px rgba(255,255,255,.2);
+}
+@media (max-width: 767px) {
+  .trend-header > div { height: 70px; }
+  .trend-category-wrap { margin-inline: -2px; }
+}
