@@ -129,3 +129,57 @@ input, select, textarea { accent-color: var(--trend-orange); }
   .trend-header > div { height: 70px; }
   .trend-category-wrap { margin-inline: -2px; }
 }
+
+
+/* Homepage brand showcase */
+.trend-brands-section {
+  background: linear-gradient(180deg, #f7f9fa 0%, #f2f6f8 100%);
+  isolation: isolate;
+}
+.trend-brands-grid { align-items: stretch; }
+.trend-brand-card {
+  border-color: rgba(220,229,234,.95);
+  box-shadow: 0 8px 24px rgba(23,35,43,.045);
+  isolation: isolate;
+}
+.trend-brand-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(245,130,18,.42);
+  box-shadow: 0 18px 40px rgba(23,35,43,.09), 0 5px 16px rgba(245,130,18,.07);
+}
+.trend-brand-glow {
+  z-index: -1;
+  background: radial-gradient(circle, rgba(245,130,18,.18), transparent 68%);
+}
+.trend-brand-mark {
+  color: var(--trend-cyan-dark);
+  background: linear-gradient(145deg, #e8f7f8, #f4f8f9);
+  box-shadow: inset 0 1px rgba(255,255,255,.9), 0 5px 12px rgba(7,134,162,.06);
+}
+.trend-brand-card:hover .trend-brand-mark {
+  color: white;
+  background: linear-gradient(135deg, #f58212, #e96d0b);
+  box-shadow: 0 8px 18px rgba(245,130,18,.22);
+  transform: rotate(-5deg) scale(1.04);
+}
+.trend-brand-index { color: #a9b5bc; }
+.trend-brand-arrow {
+  color: var(--trend-cyan-dark);
+  background: #edf7f8;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+.trend-brand-card:hover .trend-brand-arrow {
+  color: white;
+  background: var(--trend-cyan);
+  transform: translateX(-3px);
+}
+.trend-all-brands { box-shadow: 0 5px 16px rgba(23,35,43,.04); }
+.trend-featured { position: relative; }
+.trend-featured > div > div:first-child { margin-bottom: 2.5rem; }
+.trend-benefits { padding-top: 5.5rem; padding-bottom: 5.5rem; }
+@media (max-width: 639px) {
+  .trend-brand-card { min-height: 142px; padding: 1rem; }
+  .trend-brand-mark { width: 2.9rem; height: 2.9rem; border-radius: .9rem; }
+  .trend-brand-arrow { width: 2rem; height: 2rem; }
+  .trend-brand-card b { font-size: .9rem; }
+}
