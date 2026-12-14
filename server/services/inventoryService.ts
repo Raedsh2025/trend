@@ -13,6 +13,7 @@ export interface CreateProductInput {
   model: string;
   description?: string;
   specifications?: Record<string, string>;
+  imageUrl?: string;
   isPublished?: boolean;
   variants?: Array<{
     storageCapacity: string;
@@ -139,6 +140,11 @@ export class InventoryService {
         input.isPublished !== false ? 1 : 0
       );
 
+      if (input.imageUrl) {
+        db.prepare('INSERT INTO product_images (id, product_id, url, is_primary, sort_order, alt_text) VALUES (?, ?, ?, 1, 0, ?)')
+          .run(generateSecureId('img'), productId, input.imageUrl.trim(), input.name.trim());
+      }
+
       // Create variants if supplied
       if (input.variants && input.variants.length > 0) {
         for (const v of input.variants) {
@@ -207,6 +213,13 @@ export class InventoryService {
     if (updates.specifications !== undefined) {
       fields.push('specifications = ?');
       values.push(JSON.stringify(updates.specifications));
+    }
+    if (updates.imageUrl !== undefined) {
+      db.prepare('DELETE FROM product_images WHERE product_id = ?').run(id);
+      if (updates.imageUrl.trim()) {
+        db.prepare('INSERT INTO product_images (id, product_id, url, is_primary, sort_order, alt_text) VALUES (?, ?, ?, 1, 0, ?)')
+          .run(generateSecureId('img'), id, updates.imageUrl.trim(), 'Product image');
+      }
     }
     if (updates.isPublished !== undefined) {
       fields.push('is_published = ?');
