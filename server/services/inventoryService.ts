@@ -40,7 +40,11 @@ export interface AdjustStockInput {
 export class InventoryService {
   // Brand Operations
   static getBrands() {
-    return db.prepare('SELECT * FROM brands ORDER BY name ASC').all();
+    return db.prepare(`
+      SELECT b.*, (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id) AS product_count
+      FROM brands b
+      ORDER BY b.name ASC
+    `).all();
   }
 
   static createBrand(input: CreateBrandInput) {
@@ -51,6 +55,19 @@ export class InventoryService {
     `).run(id, input.name.trim(), input.nameAr.trim(), input.logoUrl || null);
 
     return db.prepare('SELECT * FROM brands WHERE id = ?').get(id);
+  }
+
+  static deleteBrand(id: string) {
+    const brand = db.prepare('SELECT id, name_ar FROM brands WHERE id = ?').get(id) as { id: string; name_ar: string } | undefined;
+    if (!brand) throw new Error('العلامة التجارية غير موجودة');
+
+    const linkedProducts = db.prepare('SELECT COUNT(*) AS count FROM products WHERE brand_id = ?').get(id) as { count: number };
+    if (linkedProducts.count > 0) {
+      throw new Error(`لا يمكن حذف العلامة التجارية لأنها مرتبطة بـ ${linkedProducts.count} هاتف. انقل الهواتف إلى علامة أخرى أولاً.`);
+    }
+
+    db.prepare('DELETE FROM brands WHERE id = ?').run(id);
+    return { id, deleted: true };
   }
 
   // Product Operations
