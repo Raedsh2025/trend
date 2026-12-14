@@ -115,6 +115,26 @@ productsAdminRouter.patch('/products/:id', (req: Request, res: Response) => {
   res.json({ success: true, data: updated });
 });
 
+// Archive and restore a phone without deleting its history or related records.
+productsAdminRouter.patch('/products/:id/archive', (req: Request, res: Response) => {
+  const parsed = z.object({ archived: z.boolean() }).safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, error: 'قيمة الأرشفة غير صحيحة' });
+  }
+
+  try {
+    const result = InventoryService.setProductArchived(req.params.id, parsed.data.archived);
+    return res.json({
+      success: true,
+      data: result,
+      message: parsed.data.archived ? 'تمت أرشفة الهاتف بنجاح' : 'تمت استعادة الهاتف بنجاح',
+    });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'تعذر تحديث حالة الهاتف';
+    return res.status(message === 'الهاتف غير موجود' ? 404 : 400).json({ success: false, error: message });
+  }
+});
+
 // 3. Stock Movements History
 productsAdminRouter.get('/inventory/movements', (req: Request, res: Response) => {
   const { variantId, limit } = req.query;
