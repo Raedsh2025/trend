@@ -49,6 +49,7 @@ productsAdminRouter.get('/products', (req: Request, res: Response) => {
     brandId: brandId as string | undefined,
     search: search as string | undefined,
     isPublished: isPublished !== undefined ? isPublished === 'true' : undefined,
+    includeArchived: true,
   });
 
   res.json({ success: true, data: products });
