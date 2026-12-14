@@ -30,6 +30,17 @@ productsAdminRouter.post('/brands', (req: Request, res: Response) => {
   res.status(201).json({ success: true, data: brand });
 });
 
+productsAdminRouter.delete('/brands/:id', (req: Request, res: Response) => {
+  try {
+    const result = InventoryService.deleteBrand(req.params.id);
+    return res.json({ success: true, data: result, message: 'تم حذف العلامة التجارية بنجاح' });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'تعذر حذف العلامة التجارية';
+    const status = message === 'العلامة التجارية غير موجودة' ? 404 : 409;
+    return res.status(status).json({ success: false, error: message });
+  }
+});
+
 // 2. Products List & Creation
 productsAdminRouter.get('/products', (req: Request, res: Response) => {
   const { brandId, search, isPublished } = req.query;
