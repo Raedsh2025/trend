@@ -59,6 +59,7 @@ productsAdminRouter.post('/products', (req: Request, res: Response) => {
     model: z.string().min(1, 'رقم الموديل مطلوب'),
     description: z.string().optional(),
     specifications: z.record(z.string(), z.string()).optional(),
+    imageUrl: z.string().url('رابط الصورة غير صالح').optional(),
     isPublished: z.boolean().optional(),
     variants: z.array(z.object({
       storageCapacity: z.string().min(1, 'سعة التخزين مطلوبة'),
@@ -90,6 +91,7 @@ productsAdminRouter.patch('/products/:id', (req: Request, res: Response) => {
     model: z.string().optional(),
     description: z.string().optional(),
     specifications: z.record(z.string(), z.string()).optional(),
+    imageUrl: z.string().url('رابط الصورة غير صالح').optional().or(z.literal('')),
     isPublished: z.boolean().optional(),
   });
 
